@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using SeatHold.Infrastructure.Persistence;
 using Testcontainers.MsSql;
 using Testcontainers.Redis;
 
@@ -22,6 +24,13 @@ public sealed class InfrastructureFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await Task.WhenAll(MsSql.StartAsync(), Redis.StartAsync());
+
+        var options = new DbContextOptionsBuilder<SeatHoldDbContext>()
+            .UseSqlServer(SqlServerConnectionString)
+            .Options;
+
+        await using var dbContext = new SeatHoldDbContext(options);
+        await dbContext.Database.MigrateAsync();
     }
 
     public async Task DisposeAsync()

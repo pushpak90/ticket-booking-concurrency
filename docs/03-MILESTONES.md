@@ -21,14 +21,14 @@ Tests: health endpoint returns 200 when dependencies are up (integration test).
 **Goal:** Users can register and log in. Admins can create venues and shows, and anyone can browse shows.
 
 Tasks:
-- [ ] ASP.NET Core Identity with `ApplicationUser`
-- [ ] Roles `Admin` and `Customer`, seeded on startup along with one admin and one customer in Development
-- [ ] `POST /auth/register` and `POST /auth/login` returning JWT
-- [ ] `POST /admin/venues`, which generates `Seat` rows from rows and seats-per-row
-- [ ] `POST /admin/shows`, which creates `ShowSeat` rows with status `Available` in the same transaction
-- [ ] `GET /shows` with paging
-- [ ] Validation with FluentValidation (startsAt must be in the future, price > 0)
-- [ ] ProblemDetails error handling middleware
+- [x] ASP.NET Core Identity with `ApplicationUser`
+- [x] Roles `Admin` and `Customer`, seeded on startup along with one admin and one customer in Development
+- [x] `POST /auth/register` and `POST /auth/login` returning JWT
+- [x] `POST /admin/venues`, which generates `Seat` rows from rows and seats-per-row
+- [x] `POST /admin/shows`, which creates `ShowSeat` rows with status `Available` in the same transaction
+- [x] `GET /shows` with paging
+- [x] Validation with FluentValidation (startsAt must be in the future, price > 0)
+- [x] ProblemDetails error handling middleware
 
 Tests:
 - Unit: validators for show creation
