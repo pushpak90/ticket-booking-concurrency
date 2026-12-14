@@ -13,7 +13,7 @@ Tasks:
 - [x] Add `/health` with database and Redis checks
 - [x] Add Swagger
 - [x] Add `.gitignore` for .NET
-- [ ] Add GitHub Actions workflow: restore, build, test on push
+- [x] Add GitHub Actions workflow: restore, build, test on push
 
 Tests: health endpoint returns 200 when dependencies are up (integration test).
 
