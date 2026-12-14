@@ -52,3 +52,24 @@ Record every non-trivial decision here before or as you implement it. Use this f
 - **Options considered:** (a) Add `AspNetCore.HealthChecks.SqlServer` and `AspNetCore.HealthChecks.Redis`; (b) Implement `IHealthCheck` directly using EF Core `Database.CanConnectAsync` and `StackExchange.Redis` `PingAsync`, with a custom JSON `ResponseWriter`.
 - **Decision:** (b). Uses the exact EF Core and StackExchange.Redis packages already in the stack and gives exact control over the response contract and optional-Redis reporting.
 - **Consequences:** Minimal custom code to maintain (~40 lines).
+
+## D008: SQL Server cascade-delete paths for Venue, Seat, Show, and ShowSeat
+- **Date:** 2026-12-14
+- **Context:** `ShowSeat` references both `Show` and `Seat`, and both `Show` and `Seat` reference `Venue`. SQL Server rejects migrations when multiple cascade-delete paths converge on `ShowSeat`.
+- **Options considered:** (a) Cascade everything (fails on SQL Server); (b) Use `DeleteBehavior.Restrict` on `Show -> Venue` and `ShowSeat -> Seat`, keeping `Cascade` on `Venue -> Seat` and `Show -> ShowSeat`.
+- **Decision:** (b). Prevents accidental cascade deletion of shows/bookings when touching a venue and satisfies SQL Server's single-cascade-path constraint.
+- **Consequences:** Deleting a venue with existing shows requires deleting shows first, which is safer for ticketing history.
+
+## D009: Keep ApplicationUser in Infrastructure to preserve pure Domain
+- **Date:** 2026-12-14
+- **Context:** ASP.NET Core Identity requires `ApplicationUser` to inherit `IdentityUser`, which depends on `Microsoft.Extensions.Identity.Stores`. `00-AGENT-INSTRUCTIONS.md` requires `SeatHold.Domain` to have zero framework dependencies.
+- **Options considered:** (a) Reference Identity from `SeatHold.Domain`; (b) Place `ApplicationUser` in `SeatHold.Infrastructure` and expose auth operations via `IAuthService` in `SeatHold.Application`.
+- **Decision:** (b). Keeps `SeatHold.Domain` 100% framework-free while using standard ASP.NET Core Identity in `Infrastructure`.
+- **Consequences:** User references in Domain (`Booking.UserId`, `IdempotencyRecord.UserId`) remain plain `string` IDs as specified in `01-DESIGN.md`.
+
+## D010: Centralized ProblemDetails exception handling and service-level validation
+- **Date:** 2026-12-14
+- **Context:** Error responses across Auth, Admin, Holds, and Bookings must follow RFC 7807 `ProblemDetails` (`400` with `errors`, `401`, `404`, `409` with `unavailableSeatIds`, `422`, `500`).
+- **Options considered:** (a) Map errors manually in every controller action; (b) Throw typed `Application` exceptions (`AppValidationException`, `UnauthorizedException`, `NotFoundException`, `ConflictException`, `UnprocessableEntityException`) and translate them in one `ProblemDetails` middleware.
+- **Decision:** (b). Keeps controllers thin and guarantees consistent RFC 7807 formatting across all endpoints.
+- **Consequences:** Exception types are explicit in `SeatHold.Application/Common/Exceptions` and mapped in one place in `SeatHold.Api`.
