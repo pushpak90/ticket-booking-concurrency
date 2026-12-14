@@ -9,9 +9,9 @@ Tasks:
 - [x] Create the solution with the folder structure in the README (`Api`, `Application`, `Domain`, `Infrastructure`, `UnitTests`, `IntegrationTests`)
 - [x] Add project references that match the layering (Api -> Application, Infrastructure; Infrastructure -> Application; Application -> Domain)
 - [x] Add `docker-compose.yml` with SQL Server 2022 and Redis 7, with health checks
-- [ ] Add Serilog console logging
-- [ ] Add `/health` with database and Redis checks
-- [ ] Add Swagger
+- [x] Add Serilog console logging
+- [x] Add `/health` with database and Redis checks
+- [x] Add Swagger
 - [x] Add `.gitignore` for .NET
 - [ ] Add GitHub Actions workflow: restore, build, test on push
 
