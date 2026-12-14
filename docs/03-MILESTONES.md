@@ -8,11 +8,11 @@ Complete one milestone at a time. Check the boxes as you go. Each milestone ends
 Tasks:
 - [ ] Create the solution with the folder structure in the README (`Api`, `Application`, `Domain`, `Infrastructure`, `UnitTests`, `IntegrationTests`)
 - [ ] Add project references that match the layering (Api -> Application, Infrastructure; Infrastructure -> Application; Application -> Domain)
-- [ ] Add `docker-compose.yml` with PostgreSQL 16 and Redis 7, with health checks
+- [ ] Add `docker-compose.yml` with SQL Server 2022 and Redis 7, with health checks
 - [ ] Add Serilog console logging
 - [ ] Add `/health` with database and Redis checks
 - [ ] Add Swagger
-- [ ] Add `.gitignore` for .NET
+- [x] Add `.gitignore` for .NET
 - [ ] Add GitHub Actions workflow: restore, build, test on push
 
 Tests: health endpoint returns 200 when dependencies are up (integration test).
@@ -38,7 +38,7 @@ Tests:
 **Goal:** Customers can hold seats for a limited time. Holds are all-or-nothing and expire automatically.
 
 Tasks:
-- [ ] `IHoldService` in Application, implemented in Infrastructure with StackExchange.Redis
+- [ ] `IHoldService` in Application, implemented in Infrastructure with StackExchange.Redis (`RedisHoldService`) and automatic SQL Server fallback (`SqlServerHoldService`) when Redis is not configured
 - [ ] Acquire holds with `SET NX EX` and the key pattern in `01-DESIGN.md`
 - [ ] All-or-nothing acquisition in sorted seat ID order; release partial acquisitions on failure
 - [ ] Reject seats with `ShowSeat.Status == Booked` before touching Redis
@@ -114,7 +114,7 @@ Tests: the integration tests above are the acceptance criteria for this mileston
 
 Tasks:
 - [ ] Deploy the API with Docker to Azure App Service, Azure Container Apps, or Render
-- [ ] Use managed PostgreSQL and Redis (or equivalents) in the deployment
+- [ ] Use managed SQL Server and Redis (or SQL Server-only fallback if no free Redis is available) in the deployment
 - [ ] Add CI job to build the Docker image
 - [ ] Add an architecture diagram image to the README (draw it yourself, or the agent can generate Mermaid)
 - [ ] Record `loadtests/k6/RESULTS.md` with real numbers from your runs

@@ -163,7 +163,7 @@ Errors: `404` (not found or not owner), `409` (already cancelled).
 ## Health
 
 ### GET /health
-Anonymous. Returns `200` with `{ "status": "Healthy", "database": "Healthy", "redis": "Healthy" }`. Returns `503` if either dependency is down.
+Anonymous. Returns `200` with `{ "status": "Healthy", "database": "Healthy", "redis": "Healthy" }` (or `"redis": "NotConfigured"` when running with the MSSQL hold fallback). Returns `503` if the database is down or if Redis is configured and down.
 
 ## Standard Error Format (ProblemDetails)
 

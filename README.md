@@ -12,7 +12,7 @@ The project focuses on backend engineering problems: race conditions, distribute
 - All-or-nothing multi-seat holds (no partial holds left behind)
 - JWT authentication with role-based access (`Admin`, `Customer`)
 - Background cleanup worker for stale idempotency records
-- Unit and integration tests using Testcontainers (real PostgreSQL and Redis)
+- Unit and integration tests using Testcontainers (real SQL Server and Redis)
 - k6 load test showing behavior with hundreds of concurrent users competing for the same seats
 - Dockerized, with a GitHub Actions CI pipeline
 
@@ -21,8 +21,8 @@ The project focuses on backend engineering problems: race conditions, distribute
 | Area | Technology |
 |---|---|
 | Runtime | .NET 8 (LTS), ASP.NET Core Web API |
-| Data access | Entity Framework Core 8, PostgreSQL 16 |
-| Holds and locks | Redis 7 (StackExchange.Redis) |
+| Data access | Entity Framework Core 8, SQL Server 2022 |
+| Holds and locks | Redis 7 (StackExchange.Redis) when configured, automatic MSSQL fallback |
 | Auth | ASP.NET Core Identity (password hashing), JWT bearer tokens |
 | Validation | FluentValidation |
 | Errors | RFC 7807 ProblemDetails |
@@ -43,10 +43,11 @@ The project focuses on backend engineering problems: race conditions, distribute
           +----------+-----------+
           |                      |
    +------v------+        +------v------+
-   |  Redis      |        | PostgreSQL  |
+   |  Redis      |        | SQL Server  |
    |  seat holds |        | shows,seats,|
    |  (SET NX +  |        | bookings,   |
-   |   TTL)      |        | idempotency |
+   |   TTL /     |        | idempotency,|
+   |   MSSQL fb) |        | hold fb     |
    +-------------+        +-------------+
                                  ^
                                  |
@@ -69,7 +70,7 @@ SeatHold/
     SeatHold.Infrastructure/      EF Core, Redis, Identity, workers
   tests/
     SeatHold.UnitTests/
-    SeatHold.IntegrationTests/    Testcontainers (PostgreSQL + Redis)
+    SeatHold.IntegrationTests/    Testcontainers (SQL Server + Redis)
   loadtests/k6/                   k6 scripts and result notes
   docs/                           Design, API, milestones, decisions
   docker-compose.yml
@@ -82,8 +83,8 @@ SeatHold/
 Prerequisites: .NET 8 SDK, Docker Desktop.
 
 ```bash
-# 1. Start PostgreSQL and Redis
-docker compose up -d postgres redis
+# 1. Start SQL Server and Redis
+docker compose up -d mssql redis
 
 # 2. Apply database migrations
 dotnet ef database update \
@@ -109,8 +110,8 @@ Settings live in `appsettings.Development.json` (local) and environment variable
 
 | Key | Default | Purpose |
 |---|---|---|
-| `ConnectionStrings:Postgres` | local Postgres | EF Core connection |
-| `ConnectionStrings:Redis` | `localhost:6379` | Seat holds |
+| `ConnectionStrings:SqlServer` | local SQL Server | EF Core connection |
+| `ConnectionStrings:Redis` | `localhost:6379` (optional) | Seat holds (falls back to MSSQL if omitted) |
 | `Jwt:Key`, `Jwt:Issuer`, `Jwt:Audience` | dev values | Token signing |
 | `Booking:HoldMinutes` | `5` | How long a seat hold lasts |
 | `Booking:MaxSeatsPerRequest` | `8` | Upper bound on seats per hold or booking |
@@ -145,8 +146,8 @@ The script simulates hundreds of virtual users competing for the same seats. Res
 
 Full reasoning is in `docs/01-DESIGN.md` and `docs/DECISIONS.md`. Summary:
 
-1. **Holds live in Redis, bookings in PostgreSQL.** Holds are short-lived and need expiry; Redis TTL handles that naturally. Confirmed bookings must be durable, so they go in the database.
-2. **Two layers of protection against double-booking.** Redis prevents two holds on the same seat. The database unique constraint and `RowVersion` prevent a booking from succeeding if a seat is already booked, even if Redis fails or a hold expires mid-request.
+1. **Holds live in Redis when configured, with automatic MSSQL fallback; bookings live in SQL Server.** Holds are short-lived and need expiry; Redis TTL handles that naturally when available, and a SQL Server hold table provides a drop-in fallback when deploying to hosts without Redis. Confirmed bookings must be durable, so they always live in SQL Server.
+2. **Two layers of protection against double-booking.** The hold layer prevents two holds on the same seat. The database unique constraint and `RowVersion` prevent a booking from succeeding if a seat is already booked, even if Redis fails or a hold expires mid-request.
 3. **Idempotency is stored, not assumed.** A retried request with the same key returns the original response instead of creating a second booking.
 4. **All-or-nothing holds.** If any seat in a multi-seat hold is taken, every seat acquired in that request is released.
 

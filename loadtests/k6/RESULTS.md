@@ -6,7 +6,7 @@ Do not fill this in with estimated numbers. Run the script and paste your real o
 - Hardware:
 - Docker resource limits:
 - .NET version:
-- PostgreSQL version:
+- SQL Server version:
 - Redis version:
 - k6 version:
 - Date of run:

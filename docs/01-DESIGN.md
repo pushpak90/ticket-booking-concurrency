@@ -56,7 +56,7 @@ This document defines the entities, the seat hold lifecycle, booking rules, conc
 |---|---|---|
 | BookingId | Guid | FK to Booking |
 | ShowSeatId | Guid | FK to ShowSeat |
-| Unique | | (ShowSeatId) where the parent booking is Confirmed. Enforced with a filtered unique index in PostgreSQL. |
+| Unique | | (ShowSeatId) where the booking seat is confirmed (`IsConfirmed = 1`). Enforced with a filtered unique index in SQL Server. |
 
 The filtered unique index is the second safety net against double-booking. If the `Status` check in code is ever wrong, the database still rejects the second confirmed booking.
 
@@ -75,7 +75,7 @@ The filtered unique index is the second safety net against double-booking. If th
 
 ## 2. Seat Hold Lifecycle
 
-Holds are temporary and live only in Redis.
+Holds are temporary and live in Redis when `ConnectionStrings:Redis` is configured, or fall back automatically to a SQL Server `SeatHolds` table when Redis is omitted.
 
 ```
 Available --(POST /holds, Redis SET NX succeeds)--> Held (by user, TTL = HoldMinutes)

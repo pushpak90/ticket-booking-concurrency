@@ -5,13 +5,13 @@
 | Layer | Tool | What it covers | Needs Docker |
 |---|---|---|---|
 | Unit | xUnit, FluentAssertions, NSubstitute | Validators, all-or-nothing hold logic, idempotency hash, cleanup selection logic | No |
-| Integration | xUnit, WebApplicationFactory, Testcontainers | Endpoints, EF Core with real PostgreSQL, Redis holds with real Redis | Yes |
+| Integration | xUnit, WebApplicationFactory, Testcontainers | Endpoints, EF Core with real SQL Server, Redis holds with real Redis | Yes |
 | Concurrency | Integration tests with parallel tasks | Double-booking guarantees | Yes |
 | Load | k6 | Latency and contention under hundreds of users | No (runs against a running API) |
 
 ## Test Infrastructure
 
-- Use one PostgreSQL container and one Redis container per test collection, shared across tests in that collection, to keep the suite fast.
+- Use one SQL Server container and one Redis container per test collection, shared across tests in that collection, to keep the suite fast.
 - Reset data between tests by truncating tables, not by recreating containers.
 - Use a short hold TTL in test configuration (for example 3 seconds) so expiry tests run quickly.
 - Apply EF Core migrations at test startup so tests use the real schema.
