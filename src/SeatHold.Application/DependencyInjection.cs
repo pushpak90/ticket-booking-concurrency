@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using SeatHold.Application.Holds;
 using SeatHold.Application.Shows;
 using SeatHold.Application.Venues;
 
@@ -16,6 +17,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssemblyContaining<CreateShowRequestValidator>();
         services.AddScoped<IVenueService, VenueService>();
         services.AddScoped<IShowService, ShowService>();
+        services.AddScoped<IHoldService, HoldService>();
         return services;
     }
 }

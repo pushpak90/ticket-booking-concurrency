@@ -80,3 +80,10 @@ Record every non-trivial decision here before or as you implement it. Use this f
 - **Options considered:** (a) Defer frontend until M8; (b) Scaffold `frontend/` now covering all M0/M1 APIs (Health, Register, Login, Create Venue, Create Show, Browse Shows) and expand it incrementally in M2–M4.
 - **Decision:** (b). Scaffold `frontend/` (React + TypeScript + Vite) now with typed API client, ProblemDetails error display, JWT role decoding, and clean panels for every existing endpoint.
 - **Consequences:** Requires updating `frontend/` as M2 (seat map/holds) and M3–M4 (bookings/idempotency) endpoints are added.
+
+## D012: Separate IHoldService orchestration from IHoldStore (Redis / MSSQL fallback)
+- **Date:** 2026-12-20
+- **Context:** M2 requires both a Redis hold store (`SET NX EX`, Lua compare-and-delete, `MGET`), an automatic SQL Server fallback (`SeatHolds` table) when Redis is unconfigured, and unit tests for all-or-nothing hold orchestration with a mocked hold store.
+- **Options considered:** (a) Put validation, DB checks, and Redis calls together in one class; (b) Define `IHoldStore` in `SeatHold.Application` for atomic store operations (`TryAcquireAsync`, `ReleaseIfOwnedAsync`, `GetHoldOwnersAsync`) and keep `HoldService` in `SeatHold.Application` for validation, `ShowSeat.Status == Booked` pre-checks, sorted-order acquisition, and rollback.
+- **Decision:** (b). `HoldService` is shared across both `RedisHoldStore` and `SqlServerHoldStore`, and can be unit-tested cleanly by mocking `IHoldStore`.
+- **Consequences:** Adds one clean internal abstraction (`IHoldStore`). Also supports an optional `Booking:HoldSeconds` config setting alongside `Booking:HoldMinutes` so integration tests can verify TTL expiry in ~3 seconds.
