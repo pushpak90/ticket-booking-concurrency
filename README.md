@@ -72,6 +72,7 @@ SeatHold/
     SeatHold.UnitTests/
     SeatHold.IntegrationTests/    Testcontainers (SQL Server + Redis)
   loadtests/k6/                   k6 scripts and result notes
+  frontend/                       React + TypeScript + Vite API explorer & demo UI
   docs/                           Design, API, milestones, decisions
   docker-compose.yml
   .github/workflows/ci.yml
@@ -97,6 +98,15 @@ dotnet run --project src/SeatHold.Api
 
 Swagger UI: `http://localhost:5000/swagger`
 Health check: `http://localhost:5000/health`
+
+```bash
+# 4. Run the frontend (optional UI for testing APIs)
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend UI: `http://localhost:5173`
 
 Or run everything in containers:
 

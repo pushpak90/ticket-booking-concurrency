@@ -73,3 +73,10 @@ Record every non-trivial decision here before or as you implement it. Use this f
 - **Options considered:** (a) Map errors manually in every controller action; (b) Throw typed `Application` exceptions (`AppValidationException`, `UnauthorizedException`, `NotFoundException`, `ConflictException`, `UnprocessableEntityException`) and translate them in one `ProblemDetails` middleware.
 - **Decision:** (b). Keeps controllers thin and guarantees consistent RFC 7807 formatting across all endpoints.
 - **Consequences:** Exception types are explicit in `SeatHold.Application/Common/Exceptions` and mapped in one place in `SeatHold.Api`.
+
+## D011: Scaffold React + TypeScript + Vite frontend alongside backend milestones
+- **Date:** 2026-12-20
+- **Context:** Originally scheduled as M8 after M0–M7, the developer requested building a basic React + TypeScript + Vite frontend right after M1 so all APIs can be exercised interactively in a browser as each milestone is completed.
+- **Options considered:** (a) Defer frontend until M8; (b) Scaffold `frontend/` now covering all M0/M1 APIs (Health, Register, Login, Create Venue, Create Show, Browse Shows) and expand it incrementally in M2–M4.
+- **Decision:** (b). Scaffold `frontend/` (React + TypeScript + Vite) now with typed API client, ProblemDetails error display, JWT role decoding, and clean panels for every existing endpoint.
+- **Consequences:** Requires updating `frontend/` as M2 (seat map/holds) and M3–M4 (bookings/idempotency) endpoints are added.

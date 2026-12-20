@@ -121,13 +121,13 @@ Tasks:
 - [ ] Record a 2-minute demo video: register, browse, hold seats, show the conflict, book, retry with the same key
 - [ ] Write `docs/DECISIONS.md` summary for the interview
 
-## M8 (Optional): Minimal Frontend
-**Goal:** A basic UI for the demo.
+## M8 (In Progress Early): Minimal Frontend
+**Goal:** A basic UI to test all APIs interactively and demo the booking flow.
 
 Tasks:
-- [ ] React + TypeScript + Vite project in `frontend/`
-- [ ] Login, show list, seat map with status colors, hold and book buttons
-- [ ] Generate an `Idempotency-Key` (UUID) per checkout attempt and reuse it on retry
+- [x] React + TypeScript + Vite project in `frontend/` (covers M0/M1 APIs: Health, Register, Login, Admin Venue/Show creation, Paged Shows)
+- [ ] Seat map with status colors, hold and release buttons (M2)
+- [ ] Booking checkout + my bookings + cancel, generating an `Idempotency-Key` (UUID) per checkout attempt and reusing it on retry (M3–M4)
 - [ ] Keep styling minimal
 
-Do not start M8 until M0 through M7 are complete.
+Note: Built incrementally alongside backend milestones per developer request.
