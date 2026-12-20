@@ -88,11 +88,7 @@ public static class DependencyInjection
         if (!string.IsNullOrWhiteSpace(redisConnectionString))
         {
             services.AddSingleton<IConnectionMultiplexer>(_ =>
-            {
-                var options = ConfigurationOptions.Parse(redisConnectionString);
-                options.AbortOnConnectFail = false;
-                return ConnectionMultiplexer.Connect(options);
-            });
+                ConnectionMultiplexer.Connect(ParseRedisConfiguration(redisConnectionString)));
             services.AddScoped<IHoldStore, RedisHoldStore>();
         }
         else
@@ -106,5 +102,58 @@ public static class DependencyInjection
         services.AddScoped<IShowSeatRepository, ShowSeatRepository>();
 
         return services;
+    }
+
+    private static ConfigurationOptions ParseRedisConfiguration(string connectionString)
+    {
+        var trimmed = connectionString.Trim();
+        if ((trimmed.StartsWith("redis://", StringComparison.OrdinalIgnoreCase) ||
+             trimmed.StartsWith("rediss://", StringComparison.OrdinalIgnoreCase)) &&
+            Uri.TryCreate(trimmed, UriKind.Absolute, out var uri))
+        {
+            var isSsl = string.Equals(uri.Scheme, "rediss", StringComparison.OrdinalIgnoreCase);
+            var port = uri.IsDefaultPort ? 6379 : uri.Port;
+
+            var urlOptions = new ConfigurationOptions
+            {
+                EndPoints = { { uri.Host, port } },
+                Ssl = isSsl,
+                AbortOnConnectFail = false
+            };
+
+            if (!string.IsNullOrEmpty(uri.UserInfo))
+            {
+                var colonIndex = uri.UserInfo.IndexOf(':');
+                if (colonIndex >= 0)
+                {
+                    var user = uri.UserInfo[..colonIndex];
+                    var password = uri.UserInfo[(colonIndex + 1)..];
+                    if (!string.IsNullOrEmpty(user))
+                    {
+                        urlOptions.User = Uri.UnescapeDataString(user);
+                    }
+                    if (!string.IsNullOrEmpty(password))
+                    {
+                        urlOptions.Password = Uri.UnescapeDataString(password);
+                    }
+                }
+                else
+                {
+                    urlOptions.Password = Uri.UnescapeDataString(uri.UserInfo);
+                }
+            }
+
+            var path = uri.AbsolutePath.Trim('/');
+            if (int.TryParse(path, out var dbIndex) && dbIndex >= 0)
+            {
+                urlOptions.DefaultDatabase = dbIndex;
+            }
+
+            return urlOptions;
+        }
+
+        var options = ConfigurationOptions.Parse(trimmed);
+        options.AbortOnConnectFail = false;
+        return options;
     }
 }
