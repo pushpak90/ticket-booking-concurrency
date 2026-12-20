@@ -5,12 +5,16 @@ import type {
   CreateVenueRequest,
   CreateVenueResponse,
   HealthResponse,
+  HoldSeatsRequest,
+  HoldSeatsResponse,
   LoginRequest,
   LoginResponse,
   PagedResponse,
   ProblemDetails,
   RegisterRequest,
   RegisterResponse,
+  ReleaseHoldsRequest,
+  SeatMapResponse,
   ShowListItemDto
 } from '../types/api';
 
@@ -63,6 +67,18 @@ export class SeatHoldClient {
       'GET',
       `/api/v1/shows?pageNumber=${pageNumber}&pageSize=${pageSize}`
     );
+  }
+
+  getSeatMap(showId: string): Promise<SeatMapResponse> {
+    return this.request<SeatMapResponse>('GET', `/api/v1/shows/${showId}/seats`);
+  }
+
+  holdSeats(showId: string, payload: HoldSeatsRequest): Promise<HoldSeatsResponse> {
+    return this.request<HoldSeatsResponse>('POST', `/api/v1/shows/${showId}/holds`, payload, true);
+  }
+
+  releaseHolds(showId: string, payload: ReleaseHoldsRequest): Promise<void> {
+    return this.request<void>('DELETE', `/api/v1/shows/${showId}/holds`, payload, true);
   }
 
   private async request<T>(

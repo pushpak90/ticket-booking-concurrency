@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SeatHold.Domain.Entities;
+using SeatHold.Infrastructure.Holds;
 using SeatHold.Infrastructure.Identity;
 
 namespace SeatHold.Infrastructure.Persistence;
@@ -15,6 +16,7 @@ public sealed class SeatHoldDbContext(DbContextOptions<SeatHoldDbContext> option
     public DbSet<Seat> Seats => Set<Seat>();
     public DbSet<Show> Shows => Set<Show>();
     public DbSet<ShowSeat> ShowSeats => Set<ShowSeat>();
+    public DbSet<SeatHoldEntry> SeatHolds => Set<SeatHoldEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

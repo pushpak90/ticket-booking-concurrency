@@ -1,11 +1,20 @@
 namespace SeatHold.Application.Holds;
 
+public enum HoldAcquireResult
+{
+    Acquired = 0,
+    AlreadyHeldByCaller = 1,
+    HeldByOther = 2
+}
+
+public sealed record ActiveHoldInfo(string UserId, DateTime? ExpiresAt);
+
 /// <summary>
 /// Low-level atomic hold storage primitive backed by Redis (primary) or SQL Server (fallback).
 /// </summary>
 public interface IHoldStore
 {
-    Task<bool> TryAcquireAsync(
+    Task<HoldAcquireResult> TryAcquireAsync(
         Guid showId,
         Guid seatId,
         string userId,
@@ -18,7 +27,7 @@ public interface IHoldStore
         string userId,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyDictionary<Guid, string?>> GetHoldOwnersAsync(
+    Task<IReadOnlyDictionary<Guid, ActiveHoldInfo>> GetActiveHoldsAsync(
         Guid showId,
         IReadOnlyList<Guid> seatIds,
         CancellationToken cancellationToken = default);

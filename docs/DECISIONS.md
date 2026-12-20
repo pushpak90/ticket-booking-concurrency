@@ -87,3 +87,10 @@ Record every non-trivial decision here before or as you implement it. Use this f
 - **Options considered:** (a) Put validation, DB checks, and Redis calls together in one class; (b) Define `IHoldStore` in `SeatHold.Application` for atomic store operations (`TryAcquireAsync`, `ReleaseIfOwnedAsync`, `GetHoldOwnersAsync`) and keep `HoldService` in `SeatHold.Application` for validation, `ShowSeat.Status == Booked` pre-checks, sorted-order acquisition, and rollback.
 - **Decision:** (b). `HoldService` is shared across both `RedisHoldStore` and `SqlServerHoldStore`, and can be unit-tested cleanly by mocking `IHoldStore`.
 - **Consequences:** Adds one clean internal abstraction (`IHoldStore`). Also supports an optional `Booking:HoldSeconds` config setting alongside `Booking:HoldMinutes` so integration tests can verify TTL expiry in ~3 seconds.
+
+## D013: Return heldByMe and holdExpiresAt on GET /shows/{showId}/seats
+- **Date:** 2026-12-20
+- **Context:** When a customer holds seats, logs out, and logs back in within the hold TTL window, the UI could not distinguish the customer's own holds from another user's holds because `GET /shows/{showId}/seats` only returned `"status": "Held"`.
+- **Options considered:** (a) Store held seat IDs in browser `localStorage` only; (b) Have `GET /shows/{showId}/seats` compare the optional JWT caller's `UserId` against each Redis/MSSQL hold owner and return `heldByMe` (plus `holdExpiresAt` when `heldByMe` is true).
+- **Decision:** (b). Keeps the backend (Redis/SQL Server) as the single source of truth across logouts, refreshes, and devices, without ever exposing another user's ID.
+- **Consequences:** `SeatMapItemDto` gains two additive fields (`heldByMe`, `holdExpiresAt`). Also makes `HoldAsync` idempotent when the same user already holds a requested seat (`01-DESIGN.md` Section 5).

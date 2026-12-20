@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, SeatHoldClient } from './api/client';
 import { AdminPage } from './pages/AdminPage';
 import { AuthPage } from './pages/AuthPage';
+import { ShowSeatsPage } from './pages/ShowSeatsPage';
 import { ShowsPage } from './pages/ShowsPage';
-import type { HealthResponse } from './types/api';
+import type { HealthResponse, ShowListItemDto } from './types/api';
 import { decodeJwt } from './utils/jwt';
 
-type Page = 'shows' | 'admin' | 'auth';
+type Page = 'shows' | 'seats' | 'admin' | 'auth';
 
 const DEFAULT_API_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000';
 const TOKEN_STORAGE_KEY = 'seathold_access_token';
@@ -15,8 +16,10 @@ export function App() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_STORAGE_KEY));
   const session = useMemo(() => (token ? decodeJwt(token) : null), [token]);
   const isAdmin = session?.roles.includes('Admin') ?? false;
+  const isCustomer = session?.roles.includes('Customer') ?? false;
 
   const [page, setPage] = useState<Page>('shows');
+  const [selectedShow, setSelectedShow] = useState<ShowListItemDto | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
 
@@ -79,7 +82,7 @@ export function App() {
             <nav className="nav-links" aria-label="Main navigation">
               <button
                 type="button"
-                className={`nav-btn ${page === 'shows' ? 'active' : ''}`}
+                className={`nav-btn ${page === 'shows' || page === 'seats' ? 'active' : ''}`}
                 onClick={() => setPage('shows')}
               >
                 Shows
@@ -145,10 +148,24 @@ export function App() {
         {page === 'shows' && (
           <ShowsPage
             client={client}
-            isAuthenticated={Boolean(session)}
             isAdmin={isAdmin}
+            onSelectShow={(show) => {
+              setSelectedShow(show);
+              setPage('seats');
+            }}
             onGoToSignIn={() => setPage('auth')}
             onGoToAdmin={() => setPage('admin')}
+          />
+        )}
+
+        {page === 'seats' && selectedShow && (
+          <ShowSeatsPage
+            client={client}
+            show={selectedShow}
+            isCustomer={isCustomer}
+            isAuthenticated={Boolean(session)}
+            onBack={() => setPage('shows')}
+            onGoToSignIn={() => setPage('auth')}
           />
         )}
       </main>

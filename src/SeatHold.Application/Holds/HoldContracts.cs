@@ -31,6 +31,7 @@ public interface IHoldService
 
     Task<SeatMapResponse> GetSeatMapAsync(
         Guid showId,
+        string? currentUserId = null,
         CancellationToken cancellationToken = default);
 }
 
@@ -115,25 +116,30 @@ internal sealed class HoldService(
         }
 
         var holdDuration = bookingOptions.GetHoldDuration();
-        var acquiredSeatIds = new List<Guid>(sortedSeatIds.Count);
+        var newlyAcquiredSeatIds = new List<Guid>(sortedSeatIds.Count);
 
         foreach (var seatId in sortedSeatIds)
         {
-            var acquired = await holdStore.TryAcquireAsync(
+            var result = await holdStore.TryAcquireAsync(
                 showId,
                 seatId,
                 userId,
                 holdDuration,
                 cancellationToken);
 
-            if (acquired)
+            if (result == HoldAcquireResult.Acquired)
             {
-                acquiredSeatIds.Add(seatId);
+                newlyAcquiredSeatIds.Add(seatId);
                 continue;
             }
 
-            // All-or-nothing: release every seat acquired so far.
-            foreach (var acquiredSeatId in acquiredSeatIds)
+            if (result == HoldAcquireResult.AlreadyHeldByCaller)
+            {
+                continue;
+            }
+
+            // All-or-nothing: release every seat newly acquired by this request.
+            foreach (var acquiredSeatId in newlyAcquiredSeatIds)
             {
                 await holdStore.ReleaseIfOwnedAsync(showId, acquiredSeatId, userId, cancellationToken);
             }
@@ -169,6 +175,7 @@ internal sealed class HoldService(
 
     public async Task<SeatMapResponse> GetSeatMapAsync(
         Guid showId,
+        string? currentUserId = null,
         CancellationToken cancellationToken = default)
     {
         if (!await showSeatRepository.ShowExistsAsync(showId, cancellationToken))
@@ -183,18 +190,31 @@ internal sealed class HoldService(
             .ToList();
 
         var holds = availableSeatIds.Count > 0
-            ? await holdStore.GetHoldOwnersAsync(showId, availableSeatIds, cancellationToken)
-            : new Dictionary<Guid, string?>();
+            ? await holdStore.GetActiveHoldsAsync(showId, availableSeatIds, cancellationToken)
+            : new Dictionary<Guid, ActiveHoldInfo>();
 
         var items = showSeats.Select(seat =>
         {
-            var status = seat.Status == ShowSeatStatus.Booked
-                ? "Booked"
-                : holds.TryGetValue(seat.SeatId, out var owner) && !string.IsNullOrEmpty(owner)
-                    ? "Held"
-                    : "Available";
+            if (seat.Status == ShowSeatStatus.Booked)
+            {
+                return new SeatMapItemDto(seat.SeatId, seat.RowLabel, seat.SeatNumber, "Booked");
+            }
 
-            return new SeatMapItemDto(seat.SeatId, seat.RowLabel, seat.SeatNumber, status);
+            if (holds.TryGetValue(seat.SeatId, out var hold) && !string.IsNullOrEmpty(hold.UserId))
+            {
+                var heldByMe = !string.IsNullOrEmpty(currentUserId)
+                    && string.Equals(hold.UserId, currentUserId, StringComparison.Ordinal);
+
+                return new SeatMapItemDto(
+                    seat.SeatId,
+                    seat.RowLabel,
+                    seat.SeatNumber,
+                    "Held",
+                    heldByMe,
+                    heldByMe ? hold.ExpiresAt : null);
+            }
+
+            return new SeatMapItemDto(seat.SeatId, seat.RowLabel, seat.SeatNumber, "Available");
         }).ToList();
 
         return new SeatMapResponse(showId, items);

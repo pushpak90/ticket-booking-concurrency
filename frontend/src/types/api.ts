@@ -66,6 +66,36 @@ export interface PagedResponse<T> {
   totalPages: number;
 }
 
+export type SeatStatus = 'Available' | 'Held' | 'Booked';
+
+export interface SeatMapItemDto {
+  seatId: string;
+  row: string;
+  number: number;
+  status: SeatStatus;
+  heldByMe: boolean;
+  holdExpiresAt: string | null;
+}
+
+export interface SeatMapResponse {
+  showId: string;
+  seats: SeatMapItemDto[];
+}
+
+export interface HoldSeatsRequest {
+  seatIds: string[];
+}
+
+export interface HoldSeatsResponse {
+  showId: string;
+  heldSeatIds: string[];
+  expiresAt: string;
+}
+
+export interface ReleaseHoldsRequest {
+  seatIds: string[];
+}
+
 export interface ProblemDetails {
   type?: string;
   title?: string;

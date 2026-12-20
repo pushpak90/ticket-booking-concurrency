@@ -77,16 +77,16 @@ Response `200` (paged):
 ```
 
 ### GET /shows/{showId}/seats
-Returns the seat map. Status is `Booked` if the database says so, `Held` if a Redis hold exists, otherwise `Available`.
+Returns the seat map. Status is `Booked` if the database says so, `Held` if a hold exists, otherwise `Available`. When authenticated, `heldByMe` is `true` for seats held by the caller (with `holdExpiresAt` set) and `false` otherwise.
 
 Response `200`:
 ```json
 {
   "showId": "guid",
   "seats": [
-    { "seatId": "guid", "row": "A", "number": 1, "status": "Available" },
-    { "seatId": "guid", "row": "A", "number": 2, "status": "Held" },
-    { "seatId": "guid", "row": "A", "number": 3, "status": "Booked" }
+    { "seatId": "guid", "row": "A", "number": 1, "status": "Available", "heldByMe": false, "holdExpiresAt": null },
+    { "seatId": "guid", "row": "A", "number": 2, "status": "Held", "heldByMe": true, "holdExpiresAt": "2026-06-01T17:05:00Z" },
+    { "seatId": "guid", "row": "A", "number": 3, "status": "Booked", "heldByMe": false, "holdExpiresAt": null }
   ]
 }
 ```

@@ -4,16 +4,16 @@ import type { PagedResponse, ShowListItemDto } from '../types/api';
 
 interface ShowsPageProps {
   client: SeatHoldClient;
-  isAuthenticated: boolean;
   isAdmin: boolean;
+  onSelectShow: (show: ShowListItemDto) => void;
   onGoToSignIn: () => void;
   onGoToAdmin: () => void;
 }
 
 export function ShowsPage({
   client,
-  isAuthenticated,
   isAdmin,
+  onSelectShow,
   onGoToSignIn,
   onGoToAdmin
 }: ShowsPageProps) {
@@ -89,11 +89,11 @@ export function ShowsPage({
             <button type="button" className="btn btn-primary" onClick={onGoToAdmin}>
               Open Admin Dashboard
             </button>
-          ) : !isAuthenticated ? (
+          ) : (
             <button type="button" className="btn btn-primary" onClick={onGoToSignIn}>
               Sign In
             </button>
-          ) : null}
+          )}
         </div>
       ) : (
         <div className="shows-grid">
@@ -112,13 +112,13 @@ export function ShowsPage({
 
               <div className="show-footer">
                 <span className="price">${show.price.toFixed(2)}</span>
-                {!isAuthenticated ? (
-                  <button type="button" className="btn btn-sm" onClick={onGoToSignIn}>
-                    Sign in to select seats
-                  </button>
-                ) : (
-                  <span className="hint">Seat selection in M2</span>
-                )}
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => onSelectShow(show)}
+                >
+                  Select Seats
+                </button>
               </div>
             </article>
           ))}

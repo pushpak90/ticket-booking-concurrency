@@ -12,7 +12,9 @@ public sealed record SeatMapItemDto(
     Guid SeatId,
     string Row,
     int Number,
-    string Status);
+    string Status,
+    bool HeldByMe = false,
+    DateTime? HoldExpiresAt = null);
 
 public sealed record SeatMapResponse(
     Guid ShowId,

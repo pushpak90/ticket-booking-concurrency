@@ -5,11 +5,12 @@ using Microsoft.Extensions.Configuration;
 namespace SeatHold.IntegrationTests.Fixtures;
 
 /// <summary>
-/// Test web application factory wired to Testcontainers SQL Server and Redis instances.
+/// Test web application factory wired to Testcontainers SQL Server and optional Redis instances.
 /// </summary>
 public sealed class SeatHoldApiFactory(
     string sqlServerConnectionString,
-    string? redisConnectionString)
+    string? redisConnectionString,
+    int? holdSeconds = null)
     : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -22,6 +23,12 @@ public sealed class SeatHoldApiFactory(
                 ["ConnectionStrings:SqlServer"] = sqlServerConnectionString,
                 ["ConnectionStrings:Redis"] = redisConnectionString ?? string.Empty
             };
+
+            if (holdSeconds.HasValue)
+            {
+                overrides["Booking:HoldSeconds"] = holdSeconds.Value.ToString();
+            }
+
             config.AddInMemoryCollection(overrides);
         });
     }

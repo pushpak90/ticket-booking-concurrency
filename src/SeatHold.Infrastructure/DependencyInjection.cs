@@ -6,8 +6,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using SeatHold.Application.Auth;
+using SeatHold.Application.Holds;
 using SeatHold.Application.Shows;
 using SeatHold.Application.Venues;
+using SeatHold.Infrastructure.Holds;
 using SeatHold.Infrastructure.Identity;
 using SeatHold.Infrastructure.Persistence;
 using SeatHold.Infrastructure.Persistence.Repositories;
@@ -78,6 +80,10 @@ public static class DependencyInjection
 
         services.AddAuthorization();
 
+        var bookingOptions = configuration.GetSection(BookingOptions.SectionName).Get<BookingOptions>()
+            ?? new BookingOptions();
+        services.AddSingleton(bookingOptions);
+
         var redisConnectionString = configuration.GetConnectionString("Redis");
         if (!string.IsNullOrWhiteSpace(redisConnectionString))
         {
@@ -87,11 +93,17 @@ public static class DependencyInjection
                 options.AbortOnConnectFail = false;
                 return ConnectionMultiplexer.Connect(options);
             });
+            services.AddScoped<IHoldStore, RedisHoldStore>();
+        }
+        else
+        {
+            services.AddScoped<IHoldStore, SqlServerHoldStore>();
         }
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IVenueRepository, VenueRepository>();
         services.AddScoped<IShowRepository, ShowRepository>();
+        services.AddScoped<IShowSeatRepository, ShowSeatRepository>();
 
         return services;
     }
