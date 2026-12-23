@@ -171,7 +171,18 @@ export function App() {
       </main>
 
       <footer className="footer-bar">
-        <span>SeatHold Ticket Booking</span>
+        <div className="row-gap">
+          <span>SeatHold Ticket Booking</span>
+          <span>•</span>
+          <a
+            href={`${DEFAULT_API_URL.replace(/\/+$/, '')}/swagger/index.html`}
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: '#2563eb', textDecoration: 'none', fontWeight: 500 }}
+          >
+            API Docs (Swagger)
+          </a>
+        </div>
         <div className="row-gap">
           <span
             className={`status-dot ${apiOnline ? 'dot-ok' : 'dot-err'}`}

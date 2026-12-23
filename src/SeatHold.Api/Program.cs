@@ -23,7 +23,12 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "SeatHold API", Version = "v1" });
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "SeatHold API",
+        Version = "v1",
+        Description = "Concurrent ticket booking API with Redis/MSSQL seat holds, optimistic concurrency, and idempotency."
+    });
 
     var securityScheme = new OpenApiSecurityScheme
     {
@@ -77,10 +82,22 @@ var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-if (app.Environment.IsDevelopment())
+var swaggerEnabled = app.Environment.IsDevelopment()
+    || app.Configuration.GetValue<bool>("Swagger:Enabled");
+
+if (swaggerEnabled)
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "SeatHold API v1");
+        options.RoutePrefix = "swagger";
+        options.DocumentTitle = "SeatHold API Documentation";
+        options.DisplayRequestDuration();
+    });
+
+    app.MapGet("/", () => Results.Redirect("/swagger/index.html"))
+        .ExcludeFromDescription();
 }
 
 app.UseCors();

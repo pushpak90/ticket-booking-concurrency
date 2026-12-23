@@ -45,16 +45,22 @@ public sealed class HealthEndpointTests(InfrastructureFixture fixture)
     }
 
     [Fact]
-    public async Task GetSwaggerJson_Returns200_InDevelopment()
+    public async Task GetSwaggerIndex_Returns200_AndRootRedirectsToSwagger_InDevelopment()
     {
         await using var factory = new SeatHoldApiFactory(
             fixture.SqlServerConnectionString,
             fixture.RedisConnectionString);
-        using var client = factory.CreateClient();
+        using var client = factory.CreateClient(new() { AllowAutoRedirect = false });
 
-        var response = await client.GetAsync("/swagger/v1/swagger.json");
+        var rootResponse = await client.GetAsync("/");
+        rootResponse.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        rootResponse.Headers.Location?.ToString().Should().Be("/swagger/index.html");
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var swaggerUiResponse = await client.GetAsync("/swagger/index.html");
+        swaggerUiResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var swaggerJsonResponse = await client.GetAsync("/swagger/v1/swagger.json");
+        swaggerJsonResponse.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     private sealed record HealthResponse(string Status, string Database, string Redis);
