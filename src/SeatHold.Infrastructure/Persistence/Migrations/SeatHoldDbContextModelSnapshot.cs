@@ -155,6 +155,65 @@ namespace SeatHold.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("SeatHold.Domain.Entities.Booking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("ShowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShowId");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("Bookings", (string)null);
+                });
+
+            modelBuilder.Entity("SeatHold.Domain.Entities.BookingSeat", b =>
+                {
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ShowSeatId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsConfirmed")
+                        .HasColumnType("bit");
+
+                    b.HasKey("BookingId", "ShowSeatId");
+
+                    b.HasIndex("ShowSeatId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_BookingSeats_ShowSeatId_Confirmed")
+                        .HasFilter("[IsConfirmed] = 1");
+
+                    b.ToTable("BookingSeats", (string)null);
+                });
+
             modelBuilder.Entity("SeatHold.Domain.Entities.Seat", b =>
                 {
                     b.Property<Guid>("Id")
@@ -416,6 +475,36 @@ namespace SeatHold.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SeatHold.Domain.Entities.Booking", b =>
+                {
+                    b.HasOne("SeatHold.Domain.Entities.Show", "Show")
+                        .WithMany()
+                        .HasForeignKey("ShowId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Show");
+                });
+
+            modelBuilder.Entity("SeatHold.Domain.Entities.BookingSeat", b =>
+                {
+                    b.HasOne("SeatHold.Domain.Entities.Booking", "Booking")
+                        .WithMany("BookingSeats")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SeatHold.Domain.Entities.ShowSeat", "ShowSeat")
+                        .WithMany()
+                        .HasForeignKey("ShowSeatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("ShowSeat");
+                });
+
             modelBuilder.Entity("SeatHold.Domain.Entities.Seat", b =>
                 {
                     b.HasOne("SeatHold.Domain.Entities.Venue", "Venue")
@@ -455,6 +544,11 @@ namespace SeatHold.Infrastructure.Persistence.Migrations
                     b.Navigation("Seat");
 
                     b.Navigation("Show");
+                });
+
+            modelBuilder.Entity("SeatHold.Domain.Entities.Booking", b =>
+                {
+                    b.Navigation("BookingSeats");
                 });
 
             modelBuilder.Entity("SeatHold.Domain.Entities.Show", b =>

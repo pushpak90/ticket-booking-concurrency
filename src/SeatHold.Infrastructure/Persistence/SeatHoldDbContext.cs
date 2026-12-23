@@ -16,6 +16,8 @@ public sealed class SeatHoldDbContext(DbContextOptions<SeatHoldDbContext> option
     public DbSet<Seat> Seats => Set<Seat>();
     public DbSet<Show> Shows => Set<Show>();
     public DbSet<ShowSeat> ShowSeats => Set<ShowSeat>();
+    public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<BookingSeat> BookingSeats => Set<BookingSeat>();
     public DbSet<SeatHoldEntry> SeatHolds => Set<SeatHoldEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)

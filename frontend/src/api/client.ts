@@ -1,5 +1,7 @@
 import type {
   ApiCallTrace,
+  BookingResponse,
+  CreateBookingRequest,
   CreateShowRequest,
   CreateShowResponse,
   CreateVenueRequest,
@@ -79,6 +81,28 @@ export class SeatHoldClient {
 
   releaseHolds(showId: string, payload: ReleaseHoldsRequest): Promise<void> {
     return this.request<void>('DELETE', `/api/v1/shows/${showId}/holds`, payload, true);
+  }
+
+  createBooking(payload: CreateBookingRequest): Promise<BookingResponse> {
+    return this.request<BookingResponse>('POST', '/api/v1/bookings', payload, true);
+  }
+
+  getMyBookings(pageNumber: number, pageSize: number): Promise<PagedResponse<BookingResponse>> {
+    return this.request<PagedResponse<BookingResponse>>(
+      'GET',
+      `/api/v1/bookings/my?pageNumber=${pageNumber}&pageSize=${pageSize}`,
+      undefined,
+      true
+    );
+  }
+
+  cancelBooking(bookingId: string): Promise<BookingResponse> {
+    return this.request<BookingResponse>(
+      'POST',
+      `/api/v1/bookings/${bookingId}/cancel`,
+      undefined,
+      true
+    );
   }
 
   private async request<T>(

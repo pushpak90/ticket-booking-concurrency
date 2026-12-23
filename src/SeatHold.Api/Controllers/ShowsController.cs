@@ -1,5 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SeatHold.Application.Common.Models;
@@ -34,8 +32,7 @@ public sealed class ShowsController(
         [FromRoute] Guid showId,
         CancellationToken cancellationToken = default)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        var currentUserId = User.GetOptionalUserId();
 
         var response = await holdService.GetSeatMapAsync(showId, currentUserId, cancellationToken);
         return Ok(response);

@@ -96,6 +96,26 @@ export interface ReleaseHoldsRequest {
   seatIds: string[];
 }
 
+export interface CreateBookingRequest {
+  showId: string;
+  seatIds: string[];
+}
+
+export interface BookingSeatDto {
+  seatId: string;
+  row: string;
+  number: number;
+}
+
+export interface BookingResponse {
+  id: string;
+  showId: string;
+  status: 'Confirmed' | 'Cancelled' | string;
+  totalAmount: number;
+  seats: BookingSeatDto[];
+  createdAt: string;
+}
+
 export interface ProblemDetails {
   type?: string;
   title?: string;

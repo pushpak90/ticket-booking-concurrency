@@ -55,16 +55,16 @@ Tests:
 **Goal:** Confirmed bookings are durable, and the database prevents double-booking regardless of Redis state.
 
 Tasks:
-- [ ] Entities `Booking` and `BookingSeat`, with EF Core configuration
-- [ ] `RowVersion` on `ShowSeat`
-- [ ] Filtered unique index on `BookingSeat.ShowSeatId` where parent booking is `Confirmed`
-- [ ] Booking service following the steps in Section 4 of `01-DESIGN.md`
-- [ ] Verify the caller holds every seat in Redis before writing to the database
-- [ ] Conditional update of `ShowSeat` (`Status = Available` and `RowVersion` check)
-- [ ] Map `DbUpdateConcurrencyException` and unique-index violations to `409`
-- [ ] Release Redis holds after commit (best effort)
-- [ ] `GET /bookings/my`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`
-- [ ] Cancellation sets `ShowSeat.Status` back to `Available` and removes `BookingSeat` rows
+- [x] Entities `Booking` and `BookingSeat`, with EF Core configuration
+- [x] `RowVersion` on `ShowSeat`
+- [x] Filtered unique index on `BookingSeat.ShowSeatId` where parent booking is `Confirmed`
+- [x] Booking service following the steps in Section 4 of `01-DESIGN.md`
+- [x] Verify the caller holds every seat in Redis before writing to the database
+- [x] Conditional update of `ShowSeat` (`Status = Available` and `RowVersion` check)
+- [x] Map `DbUpdateConcurrencyException` and unique-index violations to `409`
+- [x] Release Redis holds after commit (best effort)
+- [x] `GET /bookings/my`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`
+- [x] Cancellation sets `ShowSeat.Status` back to `Available` and removes `BookingSeat` rows
 
 Note: `POST /bookings` will not yet check the `Idempotency-Key` header. That comes in M4. Make the endpoint work without it for now, then add the requirement.
 

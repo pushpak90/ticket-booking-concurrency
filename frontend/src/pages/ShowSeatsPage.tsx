@@ -10,6 +10,7 @@ interface ShowSeatsPageProps {
   isAuthenticated: boolean;
   onBack: () => void;
   onGoToSignIn: () => void;
+  onGoToBookings: () => void;
 }
 
 export function ShowSeatsPage({
@@ -18,7 +19,8 @@ export function ShowSeatsPage({
   isCustomer,
   isAuthenticated,
   onBack,
-  onGoToSignIn
+  onGoToSignIn,
+  onGoToBookings
 }: ShowSeatsPageProps) {
   const [seats, setSeats] = useState<SeatMapItemDto[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -29,6 +31,7 @@ export function ShowSeatsPage({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirmedBookingId, setConfirmedBookingId] = useState<string | null>(null);
   const [error, setError] = useState<{ message: string; problem?: ProblemDetails } | null>(null);
 
   const loadSeatMap = useCallback(async () => {
@@ -128,6 +131,7 @@ export function ShowSeatsPage({
 
     setBusy(true);
     setNotice(null);
+    setConfirmedBookingId(null);
     setError(null);
     setConflictIds([]);
 
@@ -145,6 +149,44 @@ export function ShowSeatsPage({
         await loadSeatMap();
       } else {
         setError({ message: err instanceof Error ? err.message : 'Hold failed.' });
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleConfirmBooking() {
+    const heldIds = myHeldSeats.map((s) => s.seatId);
+    if (heldIds.length === 0) {
+      return;
+    }
+
+    setBusy(true);
+    setNotice(null);
+    setConfirmedBookingId(null);
+    setError(null);
+    setConflictIds([]);
+
+    try {
+      const booking = await client.createBooking({
+        showId: show.id,
+        seatIds: heldIds
+      });
+      setSelectedReleaseIds([]);
+      setConfirmedBookingId(booking.id);
+      setNotice(
+        `Booking confirmed! ${booking.seats.length} seat(s) booked for $${booking.totalAmount.toFixed(2)}.`
+      );
+      await loadSeatMap();
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError({ message: err.message, problem: err.problem });
+        if (err.problem?.unavailableSeatIds) {
+          setConflictIds(err.problem.unavailableSeatIds);
+        }
+        await loadSeatMap();
+      } else {
+        setError({ message: err instanceof Error ? err.message : 'Booking failed.' });
       }
     } finally {
       setBusy(false);
@@ -309,28 +351,49 @@ export function ShowSeatsPage({
               </button>
 
               {myHeldSeats.length > 0 && (
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={busy}
-                  onClick={() => void handleReleaseHolds()}
-                >
-                  {selectedReleaseIds.length > 0
-                    ? `Release Selected (${selectedReleaseIds.length})`
-                    : `Release My Holds (${myHeldSeats.length})`}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={busy}
+                    onClick={() => void handleConfirmBooking()}
+                  >
+                    Confirm Booking ({myHeldSeats.length} • $
+                    {(myHeldSeats.length * show.price).toFixed(2)})
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={busy}
+                    onClick={() => void handleReleaseHolds()}
+                  >
+                    {selectedReleaseIds.length > 0
+                      ? `Release Selected (${selectedReleaseIds.length})`
+                      : `Release My Holds (${myHeldSeats.length})`}
+                  </button>
+                </>
               )}
             </div>
 
             {secondsLeft > 0 && (
               <span className="hint">
-                Hold expires in <strong>{secondsLeft}s</strong> (checkout arrives in M3)
+                Hold expires in <strong>{secondsLeft}s</strong>
               </span>
             )}
           </div>
         )}
 
-        {notice && <div className="alert alert-success">{notice}</div>}
+        {notice && (
+          <div className="alert alert-success row-gap" style={{ justifyContent: 'space-between' }}>
+            <span>{notice}</span>
+            {confirmedBookingId && (
+              <button type="button" className="btn btn-sm" onClick={onGoToBookings}>
+                View My Bookings
+              </button>
+            )}
+          </div>
+        )}
         {error && <ErrorBanner message={error.message} problem={error.problem} />}
       </div>
     </div>

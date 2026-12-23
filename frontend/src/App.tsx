@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, SeatHoldClient } from './api/client';
 import { AdminPage } from './pages/AdminPage';
 import { AuthPage } from './pages/AuthPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
 import { ShowSeatsPage } from './pages/ShowSeatsPage';
 import { ShowsPage } from './pages/ShowsPage';
 import type { HealthResponse, ShowListItemDto } from './types/api';
 import { decodeJwt } from './utils/jwt';
 
-type Page = 'shows' | 'seats' | 'admin' | 'auth';
+type Page = 'shows' | 'seats' | 'bookings' | 'admin' | 'auth';
 
 const DEFAULT_API_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000';
 const TOKEN_STORAGE_KEY = 'seathold_access_token';
@@ -64,7 +65,7 @@ export function App() {
 
   function handleLogout() {
     setToken(null);
-    if (page === 'admin') {
+    if (page === 'admin' || page === 'bookings') {
       setPage('shows');
     }
   }
@@ -87,6 +88,16 @@ export function App() {
               >
                 Shows
               </button>
+
+              {isCustomer && (
+                <button
+                  type="button"
+                  className={`nav-btn ${page === 'bookings' ? 'active' : ''}`}
+                  onClick={() => setPage('bookings')}
+                >
+                  My Bookings
+                </button>
+              )}
 
               {isAdmin && (
                 <button
@@ -166,7 +177,12 @@ export function App() {
             isAuthenticated={Boolean(session)}
             onBack={() => setPage('shows')}
             onGoToSignIn={() => setPage('auth')}
+            onGoToBookings={() => setPage('bookings')}
           />
+        )}
+
+        {page === 'bookings' && isCustomer && (
+          <MyBookingsPage client={client} onBrowseShows={() => setPage('shows')} />
         )}
       </main>
 

@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SeatHold.Application.Auth;
+using SeatHold.Application.Bookings;
 using SeatHold.Application.Holds;
 using SeatHold.Application.Shows;
 using SeatHold.Application.Venues;
@@ -106,6 +107,7 @@ public static class DependencyInjection
         services.AddScoped<IVenueRepository, VenueRepository>();
         services.AddScoped<IShowRepository, ShowRepository>();
         services.AddScoped<IShowSeatRepository, ShowSeatRepository>();
+        services.AddScoped<IBookingRepository, BookingRepository>();
 
         return services;
     }
