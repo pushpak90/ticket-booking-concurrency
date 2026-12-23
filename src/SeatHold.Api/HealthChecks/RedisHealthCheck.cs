@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using StackExchange.Redis;
+using SeatHold.Infrastructure.Holds;
 
 namespace SeatHold.Api.HealthChecks;
 
 /// <summary>
 /// Verifies connectivity to Redis when configured, or reports fallback mode when omitted.
 /// </summary>
-public sealed class RedisHealthCheck(IConnectionMultiplexer? redis = null) : IHealthCheck
+public sealed class RedisHealthCheck(IRedisConnectionAccessor redisAccessor) : IHealthCheck
 {
     public const string NotConfiguredKey = "notConfigured";
 
@@ -14,6 +14,7 @@ public sealed class RedisHealthCheck(IConnectionMultiplexer? redis = null) : IHe
         HealthCheckContext context,
         CancellationToken cancellationToken = default)
     {
+        var redis = redisAccessor.Connection;
         if (redis is null)
         {
             var data = new Dictionary<string, object> { [NotConfiguredKey] = true };

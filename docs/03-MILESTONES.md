@@ -38,14 +38,14 @@ Tests:
 **Goal:** Customers can hold seats for a limited time. Holds are all-or-nothing and expire automatically.
 
 Tasks:
-- [ ] `IHoldService` in Application, implemented in Infrastructure with StackExchange.Redis (`RedisHoldService`) and automatic SQL Server fallback (`SqlServerHoldService`) when Redis is not configured
-- [ ] Acquire holds with `SET NX EX` and the key pattern in `01-DESIGN.md`
-- [ ] All-or-nothing acquisition in sorted seat ID order; release partial acquisitions on failure
-- [ ] Reject seats with `ShowSeat.Status == Booked` before touching Redis
-- [ ] Release holds using the Lua compare-and-delete script (only the owner can release)
-- [ ] `POST /shows/{showId}/holds` and `DELETE /shows/{showId}/holds`
-- [ ] `GET /shows/{showId}/seats` merging database status with Redis holds (use MGET for efficiency)
-- [ ] `HoldMinutes` configurable
+- [x] `IHoldService` in Application, implemented in Infrastructure with StackExchange.Redis (`RedisHoldService`) and automatic SQL Server fallback (`SqlServerHoldService`) when Redis is not configured
+- [x] Acquire holds with `SET NX EX` and the key pattern in `01-DESIGN.md`
+- [x] All-or-nothing acquisition in sorted seat ID order; release partial acquisitions on failure
+- [x] Reject seats with `ShowSeat.Status == Booked` before touching Redis
+- [x] Release holds using the Lua compare-and-delete script (only the owner can release)
+- [x] `POST /shows/{showId}/holds` and `DELETE /shows/{showId}/holds`
+- [x] `GET /shows/{showId}/seats` merging database status with Redis holds (use MGET for efficiency)
+- [x] `HoldMinutes` configurable
 
 Tests:
 - Unit: all-or-nothing logic with a mocked hold store (partial failure releases acquired seats)
@@ -126,7 +126,7 @@ Tasks:
 
 Tasks:
 - [x] React + TypeScript + Vite project in `frontend/` (covers M0/M1 APIs: Health, Register, Login, Admin Venue/Show creation, Paged Shows)
-- [ ] Seat map with status colors, hold and release buttons (M2)
+- [x] Seat map with status colors, hold and release buttons (M2)
 - [ ] Booking checkout + my bookings + cancel, generating an `Idempotency-Key` (UUID) per checkout attempt and reusing it on retry (M3–M4)
 - [ ] Keep styling minimal
 
